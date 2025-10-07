@@ -8,3 +8,5 @@ type Book struct {
 	CreatedAt int64
 	UpdatedAt int64
 }
+
+var Catalogue map[CurrencySymbol]map[CurrencySymbol]Book
