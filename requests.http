@@ -1,0 +1,28 @@
+### Health check
+GET http://localhost:8080/health
+
+### List currency pairs
+GET http://localhost:8080/pairs
+
+### Create an order
+POST http://localhost:8080/orders
+Content-Type: application/json
+
+{
+	"type": "BUY",
+	"limit_price": "50000.00",
+	"quantity": 100,
+	"account_id": "acct-123",
+	"currency": "BTC"
+}
+
+### Get order by id (replace {{ORDER_ID}} with response id)
+GET http://localhost:8080/orders/{{ORDER_ID}}
+
+### Cancel order (replace {{ORDER_ID}} with response id)
+POST http://localhost:8080/orders/{{ORDER_ID}}/cancel
+
+# Curl equivalents
+# curl -s http://localhost:8080/health
+# curl -s http://localhost:8080/pairs | jq .
+# curl -s -H "Content-Type: application/json" -d '{"type":"BUY","limit_price":"50000.00","quantity":100,"account_id":"acct-123","currency":"BTC"}' http://localhost:8080/orders

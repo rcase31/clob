@@ -2,7 +2,7 @@ package domain
 
 type Book struct {
 	ID        string
-	Pair      [2]CurrencyPair
+	Exchange  string
 	Bids      []Order
 	Asks      []Order
 	CreatedAt int64
