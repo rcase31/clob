@@ -31,6 +31,10 @@ type createAccountReq struct {
 	LockedBalance    string `json:"locked_balance"`
 }
 
+type createAccountResp struct {
+	ID string `json:"id"`
+}
+
 func TestHTTP_CreateGetCancelOrder(t *testing.T) {
 	const port = ":8082"
 	t.Setenv("PORT", port)
@@ -39,8 +43,10 @@ func TestHTTP_CreateGetCancelOrder(t *testing.T) {
 	defer app.Stop(t.Context())
 
 	url := "http://localhost" + port
-	var orderID string
-	const accountID = "acct-http"
+	var (
+		orderID   string
+		accountID string
+	)
 
 	// create account
 	t.Run("Create account", func(t *testing.T) {
@@ -59,6 +65,14 @@ func TestHTTP_CreateGetCancelOrder(t *testing.T) {
 		if resp.StatusCode != http.StatusOK {
 			t.Fatalf("unexpected status create account: %v", resp.Status)
 		}
+		var car createAccountResp
+		if err := json.NewDecoder(resp.Body).Decode(&car); err != nil {
+			t.Fatalf("decode create account resp: %v", err)
+		}
+		if car.ID == "" {
+			t.Fatalf("expected account id in response")
+		}
+		accountID = car.ID
 	})
 
 	// create order

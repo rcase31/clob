@@ -1,0 +1,242 @@
+{
+	"info": {
+		"_postman_id": "7241e2b3-9ce6-42d7-ab5d-e9b221baebbf",
+		"name": "Test sequence",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "7828662",
+		"_collection_link": "https://tech-interview-9231.postman.co/workspace/CLOB~eafcfd64-b92a-4923-ab54-f12f19ecee15/collection/7828662-7241e2b3-9ce6-42d7-ab5d-e9b221baebbf?action=share&source=collection_link&creator=7828662"
+	},
+	"item": [
+		{
+			"name": "📒 Create account",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const response = pm.response.json()",
+							"const {id} = response",
+							"pm.environment.set(\"account_id\", id)",
+							"",
+							"",
+							"pm.expect(pm.response.code).equals(200)"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"user_id\": \"{{$randomUUID}}\",\n    \"currency\": \"BTC\",\n    \"available_balance\": \"100\",\n    \"locked_balance\": \"10\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/accounts",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"accounts"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "📒 Get account by id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"",
+							"",
+							"pm.expect(pm.response.code).equals(200)"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{url}}/accounts/:account_id",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"accounts",
+						":account_id"
+					],
+					"variable": [
+						{
+							"key": "account_id",
+							"value": "{{account_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "🔄 Create order",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const response = pm.response.json()",
+							"const {id} = response",
+							"pm.environment.set(\"order_id\", id)"
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"type\": \"BUY\",\n    \"quantity\": 2,\n    \"account_id\": \"{{account_id}}\",\n    \"price\": \"10\",\n    \"currency\": \"BTC\",\n    \"book_id\": \"BTC-USD\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/orders",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"orders"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "🔄 Cancel order",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{url}}/orders/:order-id/cancel",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"orders",
+						":order-id",
+						"cancel"
+					],
+					"variable": [
+						{
+							"key": "order-id",
+							"value": "{{order_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "🔄 Get order",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{url}}/orders/:order-id",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"orders",
+						":order-id"
+					],
+					"variable": [
+						{
+							"key": "order-id",
+							"value": "{{order_id}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "📚 List books",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{url}}/books",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"books"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "🧡 Health check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{url}}/health",
+					"host": [
+						"{{url}}"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

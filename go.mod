@@ -5,6 +5,8 @@ go 1.25.1
 require (
 	github.com/anz-bank/decimal v1.15.0
 	github.com/caarlos0/env/v6 v6.10.1
+	github.com/swaggo/echo-swagger v1.5.3
+	github.com/swaggo/swag v1.16.2
 	github.com/jackc/pgx/v5 v5.7.6
 	github.com/labstack/echo/v4 v4.13.4
 	go.uber.org/fx v1.24.0
