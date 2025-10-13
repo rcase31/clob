@@ -1,0 +1,280 @@
+openapi: 3.0.3
+info:
+  title: CLOB API
+  version: 1.0.0
+  description: |
+    HTTP API for managing accounts and orders in the Central Limit Order Book service.
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /books:
+    get:
+      summary: List available books
+      responses:
+        '200':
+          description: Hard-coded list of trading books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Book'
+  /accounts:
+    post:
+      summary: Create account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAccountRequest'
+      responses:
+        '200':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Account already exists for user + currency
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /accounts/{id}:
+    get:
+      summary: Get account by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '404':
+          description: Account not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders:
+    post:
+      summary: Create order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '200':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+        '400':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}:
+    get:
+      summary: Get order by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Order details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /orders/{id}/cancel:
+    post:
+      summary: Cancel order
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cancelled order representation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: Order not cancellable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Order not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Book:
+      type: object
+      properties:
+        id:
+          type: string
+          example: BTC-USD
+        base:
+          type: string
+          example: BTC
+        quote:
+          type: string
+          example: USD
+    CreateAccountRequest:
+      type: object
+      required:
+        - user_id
+        - currency
+      properties:
+        user_id:
+          type: string
+        currency:
+          type: string
+          description: ISO-like currency symbol
+          example: USD
+        available_balance:
+          type: string
+          description: Decimal value represented as string
+          example: "1000"
+        locked_balance:
+          type: string
+          description: Decimal value represented as string
+          example: "0"
+    Account:
+      type: object
+      properties:
+        ID:
+          type: string
+        UserID:
+          type: string
+        AvailableBalance:
+          type: string
+          description: Decimal encoded as string
+        LockedBalance:
+          type: string
+          description: Decimal encoded as string
+        Currency:
+          type: string
+    CreateOrderRequest:
+      type: object
+      required:
+        - type
+        - quantity
+        - account_id
+        - currency
+        - price
+        - book_id
+      properties:
+        type:
+          type: string
+          enum: [BUY, SELL]
+        quantity:
+          type: integer
+          format: int64
+        account_id:
+          type: string
+        currency:
+          type: string
+        price:
+          type: string
+          description: Decimal value represented as string
+          example: "50000"
+        book_id:
+          type: string
+          example: BTC-USD
+    Order:
+      type: object
+      properties:
+        ID:
+          type: string
+        Type:
+          type: string
+          enum: [BUY, SELL]
+        LimitPrice:
+          type: string
+          description: Decimal encoded as string
+        Quantity:
+          type: integer
+          format: int64
+        AcountID:
+          type: string
+          description: Account identifier (typo preserved for compatibility)
+        BookID:
+          type: string
+        Currency:
+          type: string
+        Status:
+          type: string
+          enum: [PENDING, FILLED, CANCELLED]
+        CreatedAt:
+          type: string
+          format: date-time
+        UpdatedAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      properties:
+        error:
+          type: string

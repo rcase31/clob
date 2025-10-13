@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_USER: clob
       POSTGRES_PASSWORD: clobpass
-      POSTGRES_DB: clob_dev
+      POSTGRES_DB: clob
     ports:
       - '5432:5432'
     volumes:

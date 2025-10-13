@@ -16,10 +16,19 @@ type createOrderReq struct {
 	Quantity  int64  `json:"quantity"`
 	AccountID string `json:"account_id"`
 	Currency  string `json:"currency"`
+	Price     string `json:"price"`
+	BookID    string `json:"book_id"`
 }
 
 type createOrderResp struct {
 	ID string `json:"id"`
+}
+
+type createAccountReq struct {
+	UserID           string `json:"user_id"`
+	Currency         string `json:"currency"`
+	AvailableBalance string `json:"available_balance"`
+	LockedBalance    string `json:"locked_balance"`
 }
 
 func TestHTTP_CreateGetCancelOrder(t *testing.T) {
@@ -31,14 +40,36 @@ func TestHTTP_CreateGetCancelOrder(t *testing.T) {
 
 	url := "http://localhost" + port
 	var orderID string
+	const accountID = "acct-http"
+
+	// create account
+	t.Run("Create account", func(t *testing.T) {
+		reqBody := createAccountReq{
+			UserID:           "user-http",
+			Currency:         "USD",
+			AvailableBalance: "1000",
+			LockedBalance:    "0",
+		}
+		b, _ := json.Marshal(reqBody)
+		resp, err := http.Post(url+"/accounts", "application/json", bytes.NewReader(b))
+		if err != nil {
+			t.Fatalf("post create account failed: %v", err)
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("unexpected status create account: %v", resp.Status)
+		}
+	})
 
 	// create order
 	t.Run("Create new order", func(t *testing.T) {
 		reqBody := createOrderReq{
 			Type:      "BUY",
 			Quantity:  5,
-			AccountID: "acct-http",
-			Currency:  "BTC",
+			AccountID: accountID,
+			Currency:  "USD",
+			Price:     "10",
+			BookID:    "BTC-USD",
 		}
 		b, _ := json.Marshal(reqBody)
 		resp, err := http.Post(url+"/orders", "application/json", bytes.NewReader(b))

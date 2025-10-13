@@ -27,6 +27,7 @@ type Order struct {
 	LimitPrice d64.Decimal
 	Quantity   int64
 	AcountID   string
+	BookID     string
 	Currency   CurrencySymbol
 	Status     OrderStatus
 	CreatedAt  time.Time
