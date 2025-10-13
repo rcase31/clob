@@ -19,21 +19,19 @@ go run main.go
 There's a configuration [in place](./.vscode/launch.json), so just hit run. 
 
 
-
 ### API Documentation
 
 An OpenAPI spec is available at [docs](./docs/openapi.yaml)`. Preview it locally with your favourite Swagger UI.
 
 ### Tests
-
+There's an integration test under [tests](./tests/http_integration_test.go).
 ```sh
 go test ./...
 ```
 
-> If module downloads are blocked in your environment, populate `GOMODCACHE` with the required dependencies first.
-
-
 ## Architecture
+The app uses fx for dependency injection, and the following diagram ilustrates the dependency between layers.
+
 ```mermaid
 stateDiagram-v2
     Repository --> Service: is depended by
@@ -41,8 +39,8 @@ stateDiagram-v2
     Handler --> main: is depended by
 ```
 
-
 ## Orders
+Orders will have the following status.
 ```mermaid
 stateDiagram-v2
     [*] --> PENDING
